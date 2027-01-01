@@ -31,7 +31,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr)}
 @media(min-width:900px){main{grid-template-columns:minmax(0,1.35fr) minmax(360px,1fr)}#cena{height:620px}.lado{padding:22px}}
 </style>
 <header><p>STORdeFQ · Física 11.º ano · AL 1.1</p><h1>Queda livre em 3D</h1></header>
-<nav class="l" id="modos"><button data-m="lab" class="on">Laboratório</button><button data-m="exp">Explorar variáveis</button></nav>
+<nav class="l" id="modos"><button data-m="lab" class="on">Laboratório</button><button data-m="exp">Explorar variáveis</button><button id="rein" style="margin-left:auto">Reiniciar</button></nav>
 <main>
 <div><div id="cena"><p id="msg">A carregar a bancada...</p><div id="lupa"><span>Célula fotoelétrica</span></div><div class="vis l" id="vistas"><button data-v="m" class="on">Montagem</button><button data-v="g">Célula</button><button data-v="c">De cima</button><button id="vr" disabled>Ver em VR</button></div></div></div>
 <section class="lado" aria-label="Comandos do ensaio">
@@ -156,6 +156,7 @@ $('largar').onclick=larga;
 $('massas').innerHTML=MA.map(([a,b],i)=>`<button data-i="${i}">${a}, ${b}</button>`).join('');$('ast').innerHTML=GS.map(([n,G],i)=>`<button data-i="${i}">${n}: ${p3(G)} m s⁻²</button>`).join('');
 $('massas').onclick=e=>{const i=e.target.dataset.i;if(i)muda(()=>S.k=+i)};$('ast').onclick=e=>{const i=e.target.dataset.i;if(i)muda(()=>S.g=+i)};
 $('h').oninput=e=>{const v=+e.target.value;muda(()=>S.h=v)};$('o').oninput=e=>{const v=+e.target.value;muda(()=>S.o=v)};
+$('rein').onclick=()=>{voo=null;S.k=0;S.h=.635;S.o=0;S.g=0;lido=null;mostra();esconde();$('largar').disabled=false;$('largar').textContent='Largar a esfera';ui()};
 $('modos').onclick=e=>{const m=e.target.dataset.m;if(m)muda(()=>{S.m=m;S.o=0})};
 $('tab').onclick=e=>{const i=e.target.dataset.i;if(i){S.rows[i].ok=!S.rows[i].ok;esconde();tabela()}};
 $('limpa').onclick=()=>{S.rows=[];esconde();tabela()};

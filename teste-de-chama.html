@@ -29,7 +29,7 @@ nav{padding:10px 16px;background:var(--pale)}main{display:grid;grid-template-col
 @media(min-width:900px){main{grid-template-columns:minmax(0,1.3fr) minmax(360px,1fr)}#cena{height:600px}.lado{padding:22px}}
 </style>
 <header><p>STORdeFQ · Química 10.º ano · AL 1.2</p><h1>Teste de chama em 3D</h1></header>
-<nav class="l" id="modos"><button data-m="lab">Laboratório</button><button data-m="amo">Amostras X,&nbsp;Y,&nbsp;Z</button><button data-m="exp">Explorar variáveis</button></nav>
+<nav class="l" id="modos"><button data-m="lab">Laboratório</button><button data-m="amo">Amostras X,&nbsp;Y,&nbsp;Z</button><button data-m="exp">Explorar variáveis</button><button id="rein" style="margin-left:auto">Reiniciar</button></nav>
 <main>
 <div><div id="cena"><p id="msg">A preparar a bancada...</p><div class="vis l" id="vistas"><button data-v="b" class="on">Bancada</button><button data-v="c">Chama</button><button id="vr" disabled>Ver em VR</button></div></div></div>
 <section class="lado" aria-label="Comandos">
@@ -179,6 +179,7 @@ $('hcl').onclick=()=>{S.na=false;ui();C3?C3.vai('hcl',0,mergulha):mergulha()};
 $('chama').onclick=()=>{S.na=!S.na;if(!S.na)txt='';ui();C3&&C3.vai(S.na?'chama':'fora')};
 $('alt').oninput=e=>{S.h=+e.target.value;$('ao').textContent=zona(S.h)};$('cob').onchange=e=>{S.cob=e.target.checked};
 $('ar').oninput=e=>{S.ar=+e.target.value/100;$('aro').textContent=nomeAr();if(S.ar>=.6&&txt.startsWith('Com pouca')){txt='';estado()}};$('lam').oninput=e=>{S.lam=+e.target.value;explora()};$('saltos').onclick=e=>{const l=e.target.dataset.l;if(l){S.lam=+l;explora()}};
+$('rein').onclick=()=>{S.ar=1;S.h=5;S.cob=false;S.el=5;S.lam=500;em=0;troca(S.m)};
 function troca(m){S.m=m;S.h=5;S.ar=1;S.amt=[0,0,0,0,0,0];S.wet=0;S.last=-1;S.na=false;txt='';$('fb').textContent='';if(m==='exp'){S.amt[S.el]=1;S.last=S.el;S.na=true;if(S.lam===500)S.lam=SA[S.el].r[0][0]}ui();C3&&C3.vai(S.na?'chama':'fora');espetro(1)}
 $('modos').onclick=e=>{const m=e.target.dataset.m;if(m)troca(m)};
 $('ids').innerHTML=['X','Y','Z'].map(t=>`<label for="i${t}">Amostra ${t}<select id="i${t}" autocomplete="off"><option value="">Escolher o sal</option>${SA.map((s,i)=>`<option value="${i}">Cloreto de ${s.n}, ${s.f}</option>`).join('')}</select></label>`).join('');

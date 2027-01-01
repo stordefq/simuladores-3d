@@ -63,7 +63,7 @@ footer{margin-top:20px;background:#1f3b57;border-top:3px solid #5b7684}button.ma
 
 #est{min-height:0}.lado .lado{border:0}#partes button.on{background:#0879a6;border-color:#0879a6}</style></head><body>
 <header><p>STORdeFQ · Física 12.º ano · AL 1.2</p><h1>Atrito estático e atrito cinético em 3D</h1></header>
-<nav id="modos"><button data-m="lab" class="on">Laboratório</button><button data-m="exp">Explorar variáveis</button></nav>
+<nav id="modos"><button data-m="lab" class="on">Laboratório</button><button data-m="exp">Explorar variáveis</button><button id="rein" style="margin-left:auto">Reiniciar</button></nav>
 <main><div><div id="cena"><p id="msg">A preparar a bancada...</p><div class="l" id="vistas"></div></div></div>
 <section class="lado" aria-label="Comandos">
  <div class="l" id="partes" hidden></div><p id="obj"></p><div class="lado" style="padding:0" id="ctl"></div><div class="l" id="ac"></div><p id="est" aria-live="polite"></p><div class="dig" id="leit"></div>
@@ -278,6 +278,8 @@ function ui(){const L=M==='lab';for(const b of document.querySelectorAll('[data-
  if(L){$('partes').innerHTML=PA.length>1?PA.map((p,i)=>`<button data-p="${i}" class="${i===ip?'on':''}">${p.n}</button>`).join(''):'';$('leit').innerHTML=P().leit(S()).map(([a,b])=>`<div><span>${a}</span><b>${b}</b></div>`).join('');dados()}else upX();botoes();est()}
 const todo=()=>{controlos();ui();C3&&C3.vistas()};
 $('partes').onclick=e=>{const i=e.target.dataset.p;if(i!=null&&!ocup){ip=+i;txt='';todo()}};$('modos').onclick=e=>{const m=e.target.dataset.m;if(m&&!ocup){M=m;txt='';todo()}};
+/* repõe o material e as variáveis; os ensaios registados ficam */
+const reinicia=()=>{C3&&C3.para();ocup=false;if(M==='exp'){for(const v of SIM.exp.v)X[v.k]=v.v;txt=''}else{const a=S(),n=novaP(P());n.reg=a.reg;n.ex=a.ex;SS[ip]=n;P().limpa&&P().limpa(n);txt='Simulação reiniciada. Os ensaios registados mantêm-se.'}todo()};$('rein').onclick=reinicia;
 $('exem').onclick=()=>{if(ocup)return;const s=S();s.reg=P().ex.map(r=>({...r}));s.ex=1;txt=P().exn+' São substituídos no primeiro ensaio novo.';ui()};$('limpa').onclick=()=>{S().reg=[];S().ex=0;P().limpa&&P().limpa(S());txt='Ensaios apagados.';ui()};
 /* questões */
 let di=0;const desafio=()=>{const d=SIM.quiz[di],o=d.o.map((t,i)=>({t,i}));for(let i=o.length-1;i;i--){const j=Math.random()*(i+1)|0;[o[i],o[j]]=[o[j],o[i]]}$('dn').textContent=`Autoavaliação: questão ${di+1} de ${SIM.quiz.length}`;$('dq').innerHTML=d.q;$('dx').innerHTML='';$('seg').hidden=true;$('ops').innerHTML=o.map(x=>`<button data-i="${x.i}">${x.t}</button>`).join('')};
@@ -306,7 +308,7 @@ function cena3(){
  const limpo=h=>{const d=document.createElement('div');d.innerHTML=h;return d.textContent},quebra=(q,t,x,y,w,h)=>{let l='';for(const k of t.split(' ')){if(q.measureText(l+k).width>w){q.fillText(l,x,y);y+=h;l=''}l+=k+' '}q.fillText(l,x,y);return y+h};
  const LN=[];let lad=0;const linhas=()=>{const E=M==='exp',s=E?X:S();LN.length=0;LN.push({t:'Modo: '+(E?'Explorar variáveis':'Laboratório'),g:1,f(){M=E?'lab':'exp';txt='';todo()}});if(!E&&PA.length>1)LN.push({t:'Parte: '+P().n,g:1,f(k){ip=(ip+k+PA.length)%PA.length;txt='';todo()}});
   for(const c of E?SIM.exp.v:P().c){const i=c.o?c.o.findIndex(o=>o[0]==s[c.k]):0;LN.push({t:c.n+': '+(c.o?(c.o[i]||['',''])[1]:fx(s[c.k],c.d)+(c.u==='°'?'':' ')+(c.u||'')),g:1,f(k){let v;if(c.o)v=c.o[(i+k+c.o.length)%c.o.length][0];else{const q=Math.max(1,Math.round((c.b-c.a)/c.s/12))*c.s;v=+Math.max(c.a,Math.min(c.b,s[c.k]+k*q)).toFixed(6)}muda(c.k,v);controlos();botoes();painel()}})}
-  LA.forEach((a,i)=>LN.push({t:typeof a.n==='function'?a.n(S()):a.n,dis:a.dis,a:1,f(){usa(i)}}))},PH=1180,Y0=412,AL=()=>Math.min(76,(PH-Y0-12)/LN.length);
+  LN.push({t:'Reiniciar',a:1,f(){reinicia()}});LA.forEach((a,i)=>LN.push({t:typeof a.n==='function'?a.n(S()):a.n,dis:a.dis,a:1,f(){usa(i)}}))},PH=1180,Y0=412,AL=()=>Math.min(76,(PH-Y0-12)/LN.length);
  const painel=()=>{if(!pn.visible)return;linhas();const E=M==='exp',q=pc.getContext('2d');q.fillStyle='#fff';q.fillRect(0,0,1024,PH);q.fillStyle='#1f3b57';q.fillRect(0,0,1024,80);q.fillStyle='#fff';q.font='bold 38px Inter,Arial';q.fillText(limpo(SIM.titulo),30,54);q.fillStyle='#1f3b57';q.font='30px Inter,Arial';let y=quebra(q,limpo(E?SIM.exp.txt:txt||P().vr||P().dica),30,122,960,38);q.font='bold 31px Inter,Arial';q.fillStyle='#0879a6';(E?SIM.exp.o(X):P().leit(S())).slice(0,4).forEach(([a,b],i)=>q.fillText(limpo(a)+': '+limpo(b),30,y+4+i*40));const h=AL();LN.forEach((a,i)=>{const Y=Y0+i*h,dis=a.dis||ocup,on=i===av&&!dis;q.fillStyle=dis?'#dfe7e9':on?'#0879a6':a.a?'#1f3b57':'#cfe4e7';q.fillRect(30,Y,964,h-8);q.fillStyle=dis?'#7b8d96':on||a.a?'#fff':'#1f3b57';q.font=(a.a?'bold ':'')+'31px Inter,Arial';const b=Y+h/2+7;if(a.g){q.textAlign='center';q.fillText(limpo(a.t),512,b,800);q.font='bold 44px Inter,Arial';q.fillText('‹',70,b+3);q.fillText('›',954,b+3);q.textAlign='left'}else q.fillText(limpo(a.t),56,b,900)});pt.needsUpdate=true};
  const rc=new T.Raycaster(),m4=new T.Matrix4(),mira=c=>{m4.identity().extractRotation(c.matrixWorld);rc.ray.origin.setFromMatrixPosition(c.matrixWorld);rc.ray.direction.set(0,0,-1).applyMatrix4(m4);const h=rc.intersectObject(pn)[0];if(!h)return-1;const a=AL(),Y=(1-h.uv.y)*PH-Y0,i=Math.floor(Y/a);lad=h.uv.x<.5?-1:1;return Y>=0&&Y-i*a<a-8&&i<LN.length?i:-1};
  const K=maos({T,R,sc,W,objs:()=>ocup||M!=='lab'?[]:Q.mexe(ip,S()),vazio(c){const k=mira(c);if(k>=0){const a=LN[k];if(a&&!a.dis&&!ocup)a.f(lad)}}});const raio=[0,1].map(i=>{const l=new T.Line(new T.BufferGeometry().setFromPoints([new T.Vector3(),new T.Vector3(0,0,-1.2)]),new T.LineBasicMaterial({color:'#0879a6'}));R.xr.getController(i).add(l);l.visible=false;return l});
@@ -315,7 +317,7 @@ function cena3(){
  let ta=0;R.setAnimationLoop(t=>{const dt=Math.min(.05,(t-ta)/1000);ta=t;if(fila){fila.u=Math.min(1,fila.u+dt/fila.d);fila.f(fila.u);if(fila.u===1){const q=fila.fim;fila=null;q&&q()}}if(cor){if(cor.f(dt)===false){const q=cor.fim;cor=null;q&&q()}}
   if(R.xr.isPresenting){K.frame();let k=-1;[0,1].forEach(i=>{const a=mira(R.xr.getController(i));raio[i].visible=a>=0;if(a>=0)k=a});if(k!==av){av=k;painel()}}else if(typeof(VT()[vista]||[])[1]==='function')olha();
   tx+=dt;M==='exp'?Q.exp(X,tx,dt):Q.lab(ip,S(),t/1000,dt);R.render(sc,cam)});
- C3={anima(d,f,fim){fila={d,f,fim,u:0}},corre(f,fim){cor={f,fim}},painel,vistas,exp:()=>{}};tam();vistas()}
+ C3={para(){fila=cor=null;Q.para&&Q.para()},anima(d,f,fim){fila={d,f,fim,u:0}},corre(f,fim){cor={f,fim}},painel,vistas,exp:()=>{}};tam();vistas()}
 desafio();try{cena3()}catch(e){console.error(e);const m=$('msg');if(m)m.textContent='Não foi possível abrir a cena 3D neste navegador. Os exemplos e o modo Explorar continuam a funcionar.'}todo();
 window.__m=()=>({M,ip,S:S(),ocup,LA:LA.map(a=>a.dis?0:1)});
 

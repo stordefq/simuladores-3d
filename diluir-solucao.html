@@ -30,7 +30,7 @@ nav{padding:10px 16px;background:var(--pale)}main{display:grid;grid-template-col
 @media(min-width:900px){main{grid-template-columns:minmax(0,1.25fr) minmax(370px,1fr)}#cena{height:610px}.lado{padding:22px}}
 </style>
 <header><p>STORdeFQ · Química 10.º ano · AL 2.3</p><h1>Diluir uma solução em 3D</h1></header>
-<nav class="l" id="modos"><button data-m="lab" class="on">Laboratório</button><button data-m="exp">Explorar variáveis</button></nav>
+<nav class="l" id="modos"><button data-m="lab" class="on">Laboratório</button><button data-m="exp">Explorar variáveis</button><button id="rein" style="margin-left:auto">Reiniciar</button></nav>
 <main>
 <div><div id="cena"><p id="msg">A preparar a bancada...</p><div class="vis l" id="vistas"></div></div></div>
 <section class="lado" aria-label="Procedimento">
@@ -172,6 +172,7 @@ function ui(){const L=m==='lab';$('lab').hidden=$('cfg').hidden=!L;$('exp').hidd
  olhos();C3&&C3.painel()}
 let eye=3;const olhos=()=>{const v=C3?C3.vista():'b';$('olho').hidden=!(v==='t'||v==='p');$('eye').value=eye;$('eo').textContent=eye===0?'Ao nível do traço':Math.abs(eye)===1?'Quase ao nível':eye>0?'Acima do traço':'Abaixo do traço'};
 $('eye').oninput=e=>{eye=+e.target.value;olhos();C3&&C3.olha()};
+$('rein').onclick=()=>{ocup=false;if(m==='exp'){Object.assign(X,AL===22?{s:0,m:3.16,V:100}:{ci:.2,f:5,V:100});expl();return}C3&&C3.anima([],null);recomeca()};
 function recomeca(){S=novo();aviso='';if(C3){C3.limpa();C3.auto()}ui()}
 /* parâmetros e cálculo prévio */
 const sci=x=>{const[a,e]=x.toExponential(3).split('e');return a.replace('.',',')+' × 10'+String(+e).replace(/./g,c=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[c]||'⁻')};
