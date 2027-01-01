@@ -198,6 +198,7 @@ function queda(T,L){const M=(c,o)=>L.M('#'+c.toString(16).padStart(6,'0'),o),N=(
  /* ecrã com desenho em canvas */
  monitor(w=.4,h=.25){const g=N(),c=document.createElement('canvas');c.width=800;c.height=Math.round(800*h/w);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;me(g,ex(rr(w+.02,h+.02,.008),.012,.002).rotateX(Math.PI/2),mr,0,h/2+.07,-.006);me(g,new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map:t,toneMapped:false}),0,h/2+.07,.0068,false);me(g,B(.04,.09,.01),ar,0,.045,-.014);me(g,ex(rr(.16,.1,.02),.008,.002),mr,0,.002,-.01);g.userData.c=c;g.userData.ok=()=>t.needsUpdate=true;return g}}}
 
+
 const RA=7850,LQ={glicerina:{n:'Glicerina',r:1260,e:1.41,m:'63,0 g',c:'#9fcfe2',o:.42},ricino:{n:'Óleo de rícino',r:960,e:.99,m:'48,0 g',c:'#e8cf6e',o:.42},detergente:{n:'Detergente',r:1030,e:.75,m:'51,5 g',c:'#86cf9c',o:.42}},VT0=(r,ro,e,rs=RA)=>2*(rs-ro)*10*(r/1e3)**2/9/e,VTL=s=>VT0(s.r,LQ[s.liq].r,LQ[s.liq].e)/1.064;
 const SIM={titulo:'Coeficiente de viscosidade de um líquido',
  sub:'Física 12.º ano · AL 1.4',
@@ -249,7 +250,7 @@ const U={avisa(t){txt=t;est()},guarda(r){const s=S();if(s.ex){s.reg=[];s.ex=0}s.
 const est=()=>{const t=M==='exp'?SIM.exp.txt:txt||P().dica;if($('est').textContent!==t)$('est').textContent=t;C3&&C3.painel()};
 const ctl=(c,s,pre)=>c.o?`<div class="op"><span>${c.n}</span><div class="l">${c.o.map(([v,t])=>`<button data-c="${c.k}" data-v="${v}" class="${s[c.k]==v?'on':''}" aria-pressed="${s[c.k]==v}">${t}</button>`).join('')}</div></div>`:`<div class="c"><label for="${pre+c.k}">${c.n}</label><output id="o${pre+c.k}">${fx(s[c.k],c.d)}${c.u==='°'?'':' '}${c.u||''}</output><input id="${pre+c.k}" data-k="${c.k}" type="range" min="${c.a}" max="${c.b}" step="${c.s}" value="${s[c.k]}" autocomplete="off"></div>`;
 function controlos(){const E=M==='exp';$('ctl').innerHTML=(E?SIM.exp.v:P().c).map(c=>ctl(c,E?X:S(),'i')).join('')}
-function botoes(){LA=M==='exp'?[]:P().ac.map(a=>({...a,dis:ocup||a.se&&!a.se(S())}));$('ac').innerHTML=LA.map((a,i)=>`<button data-i="${i}" ${a.p?'class="main"':''} ${a.dis?'disabled':''}>${typeof a.n==='function'?a.n(S()):a.n}</button>`).join('');$('ac').hidden=!LA.length;for(const e of $('ctl').querySelectorAll('button,input'))e.disabled=ocup&&M==='lab'}
+function botoes(){LA=M==='exp'?[]:P().ac.filter(a=>!a.oc||!a.oc(S())).map(a=>({...a,dis:ocup||a.se&&!a.se(S())}));$('ac').innerHTML=LA.map((a,i)=>`<button data-i="${i}" ${a.p?'class="main"':''} ${a.dis?'disabled':''}>${typeof a.n==='function'?a.n(S()):a.n}</button>`).join('');$('ac').hidden=!LA.length;for(const e of $('ctl').querySelectorAll('button,input'))e.disabled=ocup&&M==='lab'}
 const usa=i=>{const a=LA[i];if(a&&!a.dis&&!ocup){txt='';a.f(S(),U);ui()}};
 /* acerta os cursores quando um valor é limitado por outro */
 const acerta=()=>{const E=M==='exp',s=E?X:S();for(const c of E?SIM.exp.v:P().c){const i=!c.o&&$('i'+c.k);if(i&&+i.value!==+s[c.k]){i.value=s[c.k];$('oi'+c.k).textContent=fx(s[c.k],c.d)+(c.u==='°'?'':' ')+(c.u||'')}}};
@@ -308,7 +309,7 @@ function cena3(){
   if(R.xr.isPresenting){K.frame();let k=-1;[0,1].forEach(i=>{const a=mira(R.xr.getController(i));raio[i].visible=a>=0;if(a>=0)k=a});if(k!==av){av=k;painel()}}else if(typeof(VT()[vista]||[])[1]==='function')olha();
   tx+=dt;M==='exp'?Q.exp(X,tx,dt):Q.lab(ip,S(),t/1000,dt);R.render(sc,cam)});
  C3={anima(d,f,fim){fila={d,f,fim,u:0}},corre(f,fim){cor={f,fim}},painel,vistas,exp:()=>{}};tam();vistas()}
-desafio();try{cena3()}catch(e){console.error(e);const m=$('msg');if(m)m.textContent='Não foi possível abrir a cena 3D neste navegador. Os registos e os cálculos continuam a funcionar.'}todo();
+desafio();try{cena3()}catch(e){console.error(e);const m=$('msg');if(m)m.textContent='Não foi possível abrir a cena 3D neste navegador. Os exemplos e o modo Explorar continuam a funcionar.'}todo();
 window.__m=()=>({M,ip,S:S(),ocup,LA:LA.map(a=>a.dis?0:1)});
 
 }

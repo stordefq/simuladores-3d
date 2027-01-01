@@ -184,6 +184,7 @@ function mecanica(T,L){const{M,C,B,rot,tex,mat}=L,N=()=>new T.Group(),add=(p,g,m
  digito(){const g=N(),c=document.createElement('canvas');c.width=512;c.height=220;const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;add(g,ex(rr(.15,.07,.008),.07,.002).translate(0,0,-.035),ww,0,.043,0);add(g,new T.PlaneGeometry(.128,.05),new T.MeshBasicMaterial({map:t,toneMapped:false}),0,.045,.0373,false);inst(g,C(.008,.009,.008,14),bo,[[-.055,.004,-.02],[.055,.004,-.02],[-.055,.004,.02],[.055,.004,.02]]);let u='';g.userData.mostra=(a,b)=>{const k=a+'|'+b;if(k===u)return;u=k;const q=c.getContext('2d');q.fillStyle='#0f1b22';q.fillRect(0,0,512,220);q.fillStyle='#9db8c2';q.font='30px Arial';q.textAlign='left';q.fillText(a,20,46);q.fillStyle='#6ff0b4';q.font='bold 84px Menlo,Consolas,monospace';q.textAlign='right';q.fillText(b,494,158);t.needsUpdate=true};return g}}}
 
 
+
 const MAT={k:'mat',n:'Superfície da tábua (bloco de madeira)',v:'md',o:[['md','Madeira'],['bo','Borracha'],['al','Metal']]},MU={md:{e:.42,c:.31},bo:{e:.66,c:.52},al:{e:.34,c:.25}};
 const SIM={titulo:'Atrito estático e atrito cinético',
  sub:'Física 12.º ano · AL 1.2',
@@ -256,7 +257,7 @@ const U={avisa(t){txt=t;est()},guarda(r){const s=S();if(s.ex){s.reg=[];s.ex=0}s.
 const est=()=>{const t=M==='exp'?SIM.exp.txt:txt||P().dica;if($('est').textContent!==t)$('est').textContent=t;C3&&C3.painel()};
 const ctl=(c,s,pre)=>c.o?`<div class="op"><span>${c.n}</span><div class="l">${c.o.map(([v,t])=>`<button data-c="${c.k}" data-v="${v}" class="${s[c.k]==v?'on':''}" aria-pressed="${s[c.k]==v}">${t}</button>`).join('')}</div></div>`:`<div class="c"><label for="${pre+c.k}">${c.n}</label><output id="o${pre+c.k}">${fx(s[c.k],c.d)}${c.u==='°'?'':' '}${c.u||''}</output><input id="${pre+c.k}" data-k="${c.k}" type="range" min="${c.a}" max="${c.b}" step="${c.s}" value="${s[c.k]}" autocomplete="off"></div>`;
 function controlos(){const E=M==='exp';$('ctl').innerHTML=(E?SIM.exp.v:P().c).map(c=>ctl(c,E?X:S(),'i')).join('')}
-function botoes(){LA=M==='exp'?[]:P().ac.map(a=>({...a,dis:ocup||a.se&&!a.se(S())}));$('ac').innerHTML=LA.map((a,i)=>`<button data-i="${i}" ${a.p?'class="main"':''} ${a.dis?'disabled':''}>${typeof a.n==='function'?a.n(S()):a.n}</button>`).join('');$('ac').hidden=!LA.length;for(const e of $('ctl').querySelectorAll('button,input'))e.disabled=ocup&&M==='lab'}
+function botoes(){LA=M==='exp'?[]:P().ac.filter(a=>!a.oc||!a.oc(S())).map(a=>({...a,dis:ocup||a.se&&!a.se(S())}));$('ac').innerHTML=LA.map((a,i)=>`<button data-i="${i}" ${a.p?'class="main"':''} ${a.dis?'disabled':''}>${typeof a.n==='function'?a.n(S()):a.n}</button>`).join('');$('ac').hidden=!LA.length;for(const e of $('ctl').querySelectorAll('button,input'))e.disabled=ocup&&M==='lab'}
 const usa=i=>{const a=LA[i];if(a&&!a.dis&&!ocup){txt='';a.f(S(),U);ui()}};
 /* acerta os cursores quando um valor é limitado por outro */
 const acerta=()=>{const E=M==='exp',s=E?X:S();for(const c of E?SIM.exp.v:P().c){const i=!c.o&&$('i'+c.k);if(i&&+i.value!==+s[c.k]){i.value=s[c.k];$('oi'+c.k).textContent=fx(s[c.k],c.d)+(c.u==='°'?'':' ')+(c.u||'')}}};
@@ -315,7 +316,7 @@ function cena3(){
   if(R.xr.isPresenting){K.frame();let k=-1;[0,1].forEach(i=>{const a=mira(R.xr.getController(i));raio[i].visible=a>=0;if(a>=0)k=a});if(k!==av){av=k;painel()}}else if(typeof(VT()[vista]||[])[1]==='function')olha();
   tx+=dt;M==='exp'?Q.exp(X,tx,dt):Q.lab(ip,S(),t/1000,dt);R.render(sc,cam)});
  C3={anima(d,f,fim){fila={d,f,fim,u:0}},corre(f,fim){cor={f,fim}},painel,vistas,exp:()=>{}};tam();vistas()}
-desafio();try{cena3()}catch(e){console.error(e);const m=$('msg');if(m)m.textContent='Não foi possível abrir a cena 3D neste navegador. Os registos e os cálculos continuam a funcionar.'}todo();
+desafio();try{cena3()}catch(e){console.error(e);const m=$('msg');if(m)m.textContent='Não foi possível abrir a cena 3D neste navegador. Os exemplos e o modo Explorar continuam a funcionar.'}todo();
 window.__m=()=>({M,ip,S:S(),ocup,LA:LA.map(a=>a.dis?0:1)});
 
 }

@@ -64,7 +64,7 @@ footer{background:var(--slate);color:#fff;padding:14px 16px;font-size:14px;text-
 <p>A cor da chama deve-se ao elemento metálico. As riscas atómicas, como as do sódio, são emitidas por átomos que se formam na chama a partir dos catiões. No bário, no cálcio e no cobre, a cor resulta também de bandas emitidas por moléculas; aqui, aparecem representadas como riscas. As intensidades são ilustrativas.</p>
 <p>As riscas mais intensas do potássio estão a 766 nm e a 770 nm, no limite do visível, e quase não se notam à vista desarmada.</p>
 <p>Em VR, usam-se os comandos ou as mãos livres: aproximar a mão e premir o gatilho, ou juntar o polegar e o indicador. A ansa está pousada à direita: tocar com a ponta num sal para o recolher, no copo de HCl para a limpar e na chama para observar. O anel do bico roda de lado e regula a entrada de ar. O vidro de cobalto está à esquerda: segurar entre os olhos e a chama. Com os botões laterais premidos, uma mão desloca a bancada e as duas rodam-na e ampliam-na.</p></details>
-<details><summary>Segurança no laboratório real</summary><p>Usar bata, óculos de proteção e cabelo apanhado. O ácido clorídrico é corrosivo e os sais de bário são tóxicos: não tocar nem inalar. Seguir sempre as indicações do professor e as fichas de segurança.</p></details>
+<details><summary>Segurança no laboratório real</summary><p>Usar bata, óculos de proteção e cabelo apanhado. O ácido clorídrico é corrosivo e os sais de bário são tóxicos: não tocar nem inalar. Afastar materiais inflamáveis da chama, não tocar na ansa quente, arejar a sala e fechar o gás no fim. Seguir sempre as indicações do professor e as fichas de segurança.</p></details>
 <footer>®STORdeFQ by 光HIKARI Education Labs</footer>
 <style>
 /* Painéis STORdeFQ 3D. Desenho: Gemini; seleção e ajustes: Claude */
@@ -144,15 +144,16 @@ function espetro(f){const o=riscas(),k=txt+S.ar+S.m+S.lam+o.map(x=>x[0]+':'+x[1]
 function estado(){const q=S.amt.map((a,i)=>a>.01?i:-1).filter(i=>i>=0),nm=i=>S.m==='amo'&&i===S.last?'a amostra '+'XYZ'[S.am.indexOf(i)]:SA[i].f;
  const a=S.wet?'molhada com HCl. Levar à chama para terminar a limpeza':!q.length?'limpa':q.length===1&&q[0]===S.last?'com '+nm(q[0]):'com '+[...new Set([...(q.includes(S.last)?[S.last]:[]),...q])].map(nm).join(' e resíduos de ');
  const t=`<b>Ansa:</b> ${a}.${txt?'<br>'+txt:''}`;if($('est').innerHTML!==t)$('est').innerHTML=t}
-function recolhe(i){const sujo=!limpa()&&!(S.last===i&&S.amt.every((a,k)=>k===i||a<.01))||S.wet;S.amt[i]=1;S.last=i;S.wet=0;
+function recolhe(i){const sujo=!limpa()&&!(S.last===i&&S.amt.every((a,k)=>k===i||a<.01));S.amt[i]=1;S.last=i;S.wet=0;
  txt=sujo?'A ansa não estava limpa: a cor observada pode não ser só a deste sal.':'';ui()}
 function mergulha(){S.amt=S.amt.map(a=>a*.12);S.wet=1;txt='O ácido transforma os resíduos em cloretos, que se volatilizam na chama.';ui()}
 /* chamada em cada instante, com a ponta da ansa na chama (h em cm) ou fora dela (null) */
 function aquece(h,dt){const al=h==null?0:calor(h);em+=(al-em)*Math.min(1,dt*(al>em?3.2:6));
  if(h!=null&&S.wet&&em>.4){S.amt=S.amt.map(a=>Math.max(0,a-dt*.09));if(limpa()){S.amt=S.amt.map(()=>0);S.wet=0;S.last=-1;txt='Já não há cor: a ansa está limpa.';ui()}}
- if(h!=null&&S.ar<.6&&S.last>=0){const n='Com pouca entrada de ar, a chama é amarela e menos quente, e esconde a cor do sal.';if(txt!==n){txt=n;estado()}}
- else if(h!=null&&!S.wet&&S.last>=0&&em>.6){const s=SA[S.last],so=S.amt.every((a,k)=>k===S.last||a<.01);
-  let n=so?(S.m==='amo'?'Observar a cor e as riscas da amostra.':`Chama: ${s.c.toLowerCase()}.`):S.amt[5]>.02&&S.last!==5?'O amarelo do sódio mascara a cor do outro sal.':'A chama mistura as cores de dois sais.';
+ if(h!=null&&S.wet&&al<=.4){const n='Aqui a chama é pouco quente para limpar a ansa. Levá-la à zona mais quente, com a entrada de ar aberta.';if(txt!==n){txt=n;estado()}}
+ else if(h!=null&&S.ar<.6&&S.last>=0){const n='Com pouca entrada de ar, a chama é amarela e menos quente, e esconde a cor do sal.';if(txt!==n){txt=n;estado()}}
+ else if(h!=null&&!S.wet&&S.last>=0&&em>.45){const s=SA[S.last],so=S.amt.every((a,k)=>k===S.last||a<.01);
+  let n=so?(S.m==='amo'?'Observar a cor e as riscas da amostra.':`Chama: ${s.c.toLowerCase()}.`):S.m!=='amo'&&S.amt[5]>.02&&S.last!==5?S.cob?'O vidro de cobalto absorve o amarelo do sódio e deixa ver a cor do outro sal.':'O amarelo do sódio mascara a cor do outro sal.':'A chama mistura as cores de dois sais.';
   if(so&&S.cob&&S.last===5)n='O vidro de cobalto absorve o amarelo do sódio: quase não se vê cor.';
   if(txt!==n){txt=n;estado()}if(so&&S.m==='lab'&&!S.vis[S.last]){S.vis[S.last]=1;tabela()}}
  else if(h!=null&&em>.05&&al<.35&&S.last>=0&&!S.wet){const n='Aqui a chama é menos quente e a cor fica fraca.';if(txt!==n){txt=n;estado()}}
@@ -165,7 +166,7 @@ function explora(){const E=P34*C/(S.lam*1e-9);$('lam').value=S.lam;$('lo').textC
  const x=l=>40+(l-390)/390*305,y=e=>175-(e-2)/3.3*150,t=(a,b,s,k='')=>`<text x="${a}" y="${b}" font-size="13" fill="#1f3b57" ${k}>${s}</text>`,eu=l=>P34*C/l*1e28;
  let s='<path d="M40 20V175H350" stroke="#5b7684" fill="none"/>'+t(46,18,'E / 10⁻¹⁹ J')+t(350,206,'λ / nm','text-anchor="end"');for(const e of[2,3,4,5])s+=t(34,y(e)+4,e,'text-anchor="end"')+`<path d="M40 ${y(e)}H350" stroke="#a9c3ca" stroke-width=".6"/>`;for(let l=400;l<=750;l+=100)s+=t(x(l),191,l,'text-anchor="middle"');
  const p=[];for(let l=390;l<=780;l+=10)p.push(x(l)+','+y(eu(l)));s+=`<polyline points="${p.join(' ')}" fill="none" stroke="#0879a6" stroke-width="3"/>`+SA[S.el].r.map(([l])=>`<circle cx="${x(l)}" cy="${y(eu(l))}" r="5" fill="${lrgb(l)}" stroke="#1f3b57"/>`).join('')+`<path d="M40 ${y(eu(S.lam))}H${x(S.lam)}V175" fill="none" stroke="#c0392b" stroke-dasharray="4 3"/><circle cx="${x(S.lam)}" cy="${y(eu(S.lam))}" r="7" fill="none" stroke="#c0392b" stroke-width="3"/>`;$('graf').innerHTML=s;espetro(1)}
-function ui(){document.querySelectorAll('[data-m]').forEach(b=>b.classList.toggle('on',b.dataset.m===S.m));
+function ui(){$('chama').disabled=false;document.querySelectorAll('[data-m]').forEach(b=>b.classList.toggle('on',b.dataset.m===S.m));
  for(const k of['lab','amo','exp'])$(k).hidden=S.m!==k;$('ac').hidden=S.m==='exp';
  $('pass').textContent=S.m==='exp'?'Escolher o elemento na chama. A ansa é trocada por uma limpa em cada mudança.':S.m==='amo'?'Escolher uma amostra e levá-la à chama. Limpar a ansa entre amostras.':'Tocar num sal e depois na chama, na bancada ou nos botões. Limpar a ansa em HCl entre sais.';
  const L=S.m==='amo'?['X','Y','Z'].map((t,i)=>[t,S.am[i]]):SA.map((s,i)=>[s.f,i]);$('sais').innerHTML=L.map(([t,i],k)=>`<button data-k="${k}" class="${i===(S.m==='exp'?S.el:S.last)&&(S.amt[i]>.5)?'on':''}">${t}</button>`).join('');
@@ -173,7 +174,7 @@ function ui(){document.querySelectorAll('[data-m]').forEach(b=>b.classList.toggl
 const sal=k=>S.m==='amo'?S.am[k]:k;
 $('sais').onclick=e=>{const k=e.target.dataset.k;if(k==null)return;const i=sal(+k);
  if(S.m==='exp'){S.el=i;S.lam=SA[i].r[SA[i].r.length>4?0:SA[i].r.length-1][0];S.amt=S.amt.map((_,j)=>+(j===i));S.last=i;S.wet=0;S.na=true;txt='';ui();C3?C3.vai('chama'):0;return}
- S.na=false;C3?C3.vai('sal',+k,()=>recolhe(i)):recolhe(i)};
+ S.na=false;if(C3){$('chama').disabled=true;C3.vai('sal',+k,()=>recolhe(i))}else recolhe(i)};
 $('hcl').onclick=()=>{S.na=false;ui();C3?C3.vai('hcl',0,mergulha):mergulha()};
 $('chama').onclick=()=>{S.na=!S.na;if(!S.na)txt='';ui();C3&&C3.vai(S.na?'chama':'fora')};
 $('alt').oninput=e=>{S.h=+e.target.value;$('ao').textContent=zona(S.h)};$('cob').onchange=e=>{S.cob=e.target.checked};
@@ -183,7 +184,7 @@ $('modos').onclick=e=>{const m=e.target.dataset.m;if(m)troca(m)};
 $('ids').innerHTML=['X','Y','Z'].map(t=>`<label for="i${t}">Amostra ${t}<select id="i${t}" autocomplete="off"><option value="">Escolher o sal</option>${SA.map((s,i)=>`<option value="${i}">Cloreto de ${s.n}, ${s.f}</option>`).join('')}</select></label>`).join('');
 $('conf').onclick=()=>{const r=['X','Y','Z'].map((t,i)=>$('i'+t).value===''?null:+$('i'+t).value===S.am[i]);$('fb').textContent=r.includes(null)?'Falta identificar '+['X','Y','Z'].filter((_,i)=>r[i]===null).join(', ')+'.':r.every(Boolean)?'As três amostras estão bem identificadas.':'A rever: '+['X','Y','Z'].filter((_,i)=>!r[i]).join(', ')+'. Comparar as riscas, e não só a cor.'};
 $('nov').onclick=()=>{S.am=sorteia();for(const t of'XYZ')$('i'+t).value='';troca('amo')};
-const Q=[['Porque é que se usam cloretos neste teste?',['São voláteis na chama e o anião não altera a cor observada','O cloro dá cor verde a todas as chamas','Os cloretos são os únicos sais que contêm metais','O anião cloreto é que emite a cor característica'],'Os cloretos volatilizam-se facilmente. Usando sempre o mesmo anião, a diferença de cor só pode dever-se ao elemento metálico.'],
+const Q=[['Porque é que se usam cloretos neste teste?',['São voláteis na chama e têm todos o mesmo anião','O cloro dá cor verde a todas as chamas','Os cloretos são os únicos sais que contêm metais','O anião cloreto é que emite a cor característica'],'Os cloretos volatilizam-se facilmente. Usando sempre o mesmo anião, a diferença de cor só pode dever-se ao elemento metálico.'],
 ['A radiação amarela do sódio tem 589 nm e uma radiação violeta do potássio tem 404 nm. Qual corresponde a fotões de maior energia?',['A violeta, porque tem menor comprimento de onda','A amarela, porque é mais intensa','A amarela, porque tem maior comprimento de onda','Têm a mesma energia, porque vêm da mesma chama'],'A energia do fotão é inversamente proporcional ao comprimento de onda. A intensidade depende do número de fotões, e não da energia de cada um.'],
 ['Uma amostra de KCl dá chama amarela. Qual é a explicação mais provável?',['A ansa ou a amostra está contaminada com sódio','O potássio emite amarelo quando a chama é mais quente','O anião cloreto mudou a cor','A ansa está demasiado limpa'],'O sódio emite com tanta intensidade que quantidades muito pequenas escondem o violeta do potássio.'],
 ['Porque é que o espetro de emissão identifica um elemento com mais segurança do que a cor da chama?',['Cada elemento tem um conjunto próprio de riscas','O espetro é contínuo e mostra todas as cores','O espetro não depende do elemento','A cor da chama só depende da temperatura'],'Cada elemento tem níveis de energia próprios e, por isso, riscas próprias. Dois sais podem dar cores parecidas à vista.']];
