@@ -262,7 +262,7 @@ function maos({T,R,sc,W,objs,vazio}){
   const vib=(f,ms)=>e.src?.gamepad?.hapticActuators?.[0]?.pulse?.(f,ms);e.vib=vib;
   c.addEventListener('connected',x=>{e.src=x.data;g.visible=!x.data.hand});c.addEventListener('disconnected',()=>{solta(e);e.src=null});
   c.addEventListener('squeezestart',()=>{e.ap=true;ag=null;vib(.4,25)});c.addEventListener('squeezeend',()=>{e.ap=false;ag=null});
-  c.addEventListener('selectstart',()=>{ponto(e);const o=acha(e);if(o&&o.pega){e.o=o;vib(.7,40);o.pega(e.v,e.q,e)}else if(!o)vazio&&vazio()});
+  c.addEventListener('selectstart',()=>{ponto(e);const o=acha(e);if(o&&o.pega){e.o=o;vib(.7,40);o.pega(e.v,e.q,e)}else if(!o)vazio&&vazio(e.c)});
   c.addEventListener('selectend',()=>solta(e));return e});
  const solta=e=>{if(e.o){const o=e.o;e.o=null;ponto(e);e.vib(.35,25);o.larga&&o.larga(e.v,e.q)}};
  /* ponto de contacto: entre o polegar e o indicador, ou a ponta do comando */
@@ -403,7 +403,7 @@ function cena(){
    o.push({id:c.id,p:c.p,r:c.r,an:.03,pega(v,q,e){const i=volta.indexOf(c);if(i>=0)volta.splice(i,1);seg.add(c);c.rel=q.clone().invert().multiply(c.g.quaternion);c.zumbe=f=>{c.z=(c.z||0)+1;if(c.z%6===0)e.vib(Math.min(.6,f*.5),14)};c.bate=(f=.7)=>e.vib(f,35);c.v=0},
     move(v,q){c.g.quaternion.copy(q).multiply(c.rel);c.g.position.copy(v).sub(t1.copy(c.gr).applyQuaternion(c.g.quaternion))},larga(){seg.delete(c);c.fim&&c.fim(c);volta.push(c);ui()}})}
   if(AL===22&&S.et===0){const b=bal.userData.tara||new T.Vector3(BOT[0],BOT[1],BOT[2]);o.push({id:'tara',p:b,r:.02,toca:()=>{S.tar=1;avanca(1)}})}return o},BOT=[-.097,TP+.028,.113];
- const K=maos({T,R,sc,W,objs,vazio(){for(const c of[0,1].map(i=>R.xr.getController(i))){const k=mira(c);if(k>=0){usa(k);return}}}});
+ const K=maos({T,R,sc,W,objs,vazio(m){for(const c of[m]){const k=mira(c);if(k>=0){usa(k);return}}}});
  const raio=[0,1].map(i=>{const l=new T.Line(new T.BufferGeometry().setFromPoints([new T.Vector3(),new T.Vector3(0,0,-1.1)]),new T.LineBasicMaterial({color:'#0879a6'}));R.xr.getController(i).add(l);l.visible=false;return l});
  const bt=$('vr'),sem=()=>bt.hidden=true;if(navigator.xr)navigator.xr.isSessionSupported('immersive-vr').then(k=>{k?bt.disabled=false:sem()}).catch(sem);else sem();
  bt.onclick=async()=>{try{const s=await navigator.xr.requestSession('immersive-vr',{optionalFeatures:['local-floor','hand-tracking']}),ch=!s.enabledFeatures||s.enabledFeatures.includes('local-floor');R.xr.setReferenceSpaceType(ch?'local-floor':'local');s.addEventListener('end',()=>{pn.visible=false;K.fim();seg.clear();volta.length=0;limpa();W.position.set(0,0,0);setTimeout(()=>{tam();ui()},50)});if(m==='exp'){m='lab';ui()}await R.xr.setSession(s);W.position.set(0,ch?.15:-1.25,-.45);pn.visible=true;ui()}catch(e){bt.textContent='VR indisponível nesta página'}};
