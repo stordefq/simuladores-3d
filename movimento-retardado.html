@@ -188,6 +188,9 @@ function mecanica(T,L){const{M,C,B,rot,tex,mat}=L,N=()=>new T.Group(),add=(p,g,m
 
 
 
+
+
+
 const D13={A:[.0404,.23,1.24],B:[.0332,.325,1.51],C:[.0284,.435,1.76],D:[.0248,.58,2.02],E:[.0212,.765,2.36]},R13={lisa:[2.42,'Lisa','#0879a6'],normal:[3.72,'Normal','#b0561f'],rugosa:[5.39,'Rugosa','#1e7a45']};
 const SIM={titulo:'Movimento uniformemente retardado',
  sub:'Física 11.º ano · AL 1.3',
@@ -234,11 +237,11 @@ const PA=SIM.partes,X={};for(const v of SIM.exp.v)X[v.k]=v.v;let M='lab',ip=0,oc
 const novaP=P=>{const s={reg:[]};for(const c of P.c)s[c.k]=c.v;P.ini&&P.ini(s);return s};const SS=PA.map(novaP);const P=()=>PA[ip],S=()=>SS[ip];
 /* U: o que as ações podem usar */
 const U={avisa(t){txt=t;est()},guarda(r){const s=S();if(s.ex){s.reg=[];s.ex=0}s.reg.push(r)},ui:()=>ui(),anima(d,f,fim){C3?(ocup=true,C3.anima(d,f,()=>{ocup=false;fim&&fim();ui()}),botoes()):(f(1),fim&&fim(),ui())},corre(f,fim){C3?(ocup=true,C3.corre(f,()=>{ocup=false;fim&&fim();ui()}),botoes()):(()=>{let i=0;while(f(.02)!==false&&++i<1e5);fim&&fim();ui()})()},conta:d=>d*(1+.004*gauss())};
-const est=()=>{const t=M==='exp'?SIM.exp.txt:txt||P().dica;if($('est').textContent!==t)$('est').textContent=t;C3&&C3.painel()};
+let fez='';const est=()=>{const t=M==='exp'?SIM.exp.txt:txt||(ocup&&fez?'A decorrer: '+fez.replace(/^\d+\. /,'').replace(/^[A-ZÀ-Ú](?=[a-zà-ú])/,x=>x.toLowerCase())+'.':P().dica);if($('est').textContent!==t)$('est').textContent=t;C3&&C3.painel()};
 const ctl=(c,s,pre)=>c.o?`<div class="op"><span>${c.n}</span><div class="l">${c.o.map(([v,t])=>`<button data-c="${c.k}" data-v="${v}" class="${s[c.k]==v?'on':''}" aria-pressed="${s[c.k]==v}">${t}</button>`).join('')}</div></div>`:`<div class="c"><label for="${pre+c.k}">${c.n}</label><output id="o${pre+c.k}">${fx(s[c.k],c.d)}${c.u==='°'?'':' '}${c.u||''}</output><input id="${pre+c.k}" data-k="${c.k}" type="range" min="${c.a}" max="${c.b}" step="${c.s}" value="${s[c.k]}" autocomplete="off"></div>`;
 function controlos(){const E=M==='exp';$('ctl').innerHTML=(E?SIM.exp.v:P().c).map(c=>ctl(c,E?X:S(),'i')).join('')}
 function botoes(){LA=M==='exp'?[]:P().ac.filter(a=>!a.oc||!a.oc(S())).map(a=>({...a,dis:ocup||a.se&&!a.se(S())}));$('ac').innerHTML=LA.map((a,i)=>`<button data-i="${i}" ${a.p?'class="main"':''} ${a.dis?'disabled':''}>${typeof a.n==='function'?a.n(S()):a.n}</button>`).join('');$('ac').hidden=!LA.length;for(const e of $('ctl').querySelectorAll('button,input'))e.disabled=ocup&&M==='lab'}
-const usa=i=>{const a=LA[i];if(a&&!a.dis&&!ocup){txt='';a.f(S(),U);ui()}};
+const usa=i=>{const a=LA[i];if(a&&!a.dis&&!ocup){txt='';fez=String(typeof a.n==='function'?a.n(S()):a.n).replace(/<[^>]+>/g,'');a.f(S(),U);ui()}};
 /* acerta os cursores quando um valor é limitado por outro */
 const acerta=()=>{const E=M==='exp',s=E?X:S();for(const c of E?SIM.exp.v:P().c){const i=!c.o&&$('i'+c.k);if(i&&+i.value!==+s[c.k]){i.value=s[c.k];$('oi'+c.k).textContent=fx(s[c.k],c.d)+(c.u==='°'?'':' ')+(c.u||'')}}};
 function muda(k,v){if(M==='exp'){X[k]=v;SIM.exp.aj&&SIM.exp.aj(X,k);upX();acerta();return}if(ocup)return;const s=S();if(String(s[k])===String(v))return;s[k]=v;txt='';P().muda&&P().muda(s,k,U);if(!s.reg.length)s.ex=0;ui();acerta()}
@@ -251,7 +254,7 @@ function graf(el,o){const W=380,H=250,l=52,b=44,t=26,r=22,passo=m=>{const e=10**
  h+=`<path d="M${l} ${t-6}V${H-b}H${W-r+4}" fill="none" stroke="#3f5866" stroke-width="1.5"/>`+T(4,14,o.y)+T(W-r,H-6,o.x,'end');const id=el.id+'c';h+=`<clipPath id="${id}"><rect x="${l}" y="${t-6}" width="${W-l-r+4}" height="${H-t-b+12}"/></clipPath><g clip-path="url(#${id})">`;
  const cur=(f,c,a=x0,z=x1,k='',e=[])=>{let p='';for(const v of[...Array(91)].map((_,i)=>a+(z-a)*i/90).concat(e.filter(v=>v>=a&&v<=z)).sort((a,b)=>a-b)){const w=f(v);if(isFinite(w))p+=(p?'L':'M')+X(v).toFixed(1)+' '+Y(w).toFixed(1)}h+=`<path d="${p}" fill="none" stroke="${c}" stroke-width="2.5" ${k}/>`};
  for(const c of o.f||[])cur(c.f,c.c||'#0879a6',c.a,c.z,c.k,c.e);for(const c of o.r||[])c&&cur(v=>c.m*v+c.b,c.c||'#b0561f',c.a,c.z);for(const[x,y,c]of o.p||[])h+=`<circle cx="${X(x)}" cy="${Y(y)}" r="5.5" fill="${c||'#0879a6'}" stroke="#fff" stroke-width="1.5"/>`;el.innerHTML=h+'</g>'}
-function dados(){const p=P(),s=S(),R=s.reg;$('th').innerHTML='<tr>'+p.tab.map(c=>`<th scope="col">${c[0]}</th>`).join('')+'</tr>';$('tb').innerHTML=R.length?R.map(r=>'<tr>'+p.tab.map(c=>`<td>${c[1](r)}</td>`).join('')+'</tr>').join(''):`<tr><td colspan="${p.tab.length}">Sem ensaios registados.</td></tr>`;$('limpa').disabled=!R.length;{const t=$('tb').closest('.ta');t.classList.toggle('desl',t.scrollWidth>t.clientWidth+4)}
+function dados(){const p=P(),s=S(),R=s.reg;$('th').innerHTML='<tr>'+p.tab.map(c=>`<th scope="col">${c[0]}</th>`).join('')+'</tr>';$('tb').innerHTML=R.length?R.map(r=>'<tr>'+p.tab.map(c=>`<td>${c[1](r)}</td>`).join('')+'</tr>').join(''):`<tr><td colspan="${p.tab.length}">Sem ensaios registados.</td></tr>`;$('limpa').disabled=!R.length;$('exem').textContent=s.ex&&s.bk?'Repor os ensaios anteriores':'Carregar dados de exemplo';{const t=$('tb').closest('.ta');t.classList.toggle('desl',t.scrollWidth>t.clientWidth+4)}
  const g=p.graf&&p.graf(R);$('g1').style.display=g?'':'none';g&&graf($('g1'),g);$('res').innerHTML=p.res(R).map(([a,b])=>`<p><span>${a}</span><b>${b}</b></p>`).join('');$('nota').innerHTML=p.nota||''}
 function upX(){const e=SIM.exp;$('leit').innerHTML=e.o(X).map(([a,b])=>`<div><span>${a}</span><b>${b}</b></div>`).join('');$('gt').innerHTML=e.gt;graf($('g2'),e.g(X));C3&&C3.exp()}
 function ui(){const L=M==='lab';for(const b of document.querySelectorAll('[data-m]'))b.classList.toggle('on',b.dataset.m===M);$('reg').hidden=!L;$('ge').hidden=L;$('partes').hidden=!L||PA.length<2;$('obj').innerHTML=L?P().obj:SIM.exp.obj;
@@ -260,7 +263,7 @@ const todo=()=>{controlos();ui();C3&&C3.vistas()};
 $('partes').onclick=e=>{const i=e.target.dataset.p;if(i!=null&&!ocup){ip=+i;txt='';todo()}};$('modos').onclick=e=>{const m=e.target.dataset.m;if(m&&!ocup){M=m;txt='';todo()}};
 /* repõe o material e as variáveis; os ensaios registados ficam */
 const reinicia=()=>{C3&&C3.para();ocup=false;if(M==='exp'){for(const v of SIM.exp.v)X[v.k]=v.v;txt=''}else{const a=S(),n=novaP(P());for(const c of P().c)if(c.o)n[c.k]=a[c.k];/* um cursor cuja mudança apaga os ensaios fica no valor em que foram feitos */if(a.reg.length)for(const c of P().c)if(!c.o&&a[c.k]!==n[c.k]){const t={...n,reg:[{}]};try{P().muda&&P().muda(t,c.k,{avisa(){},ui(){}})}catch(e){}if(!t.reg.length)n[c.k]=a[c.k]}n.reg=a.reg;n.ex=a.ex;P().ini&&P().ini(n);SS[ip]=n;txt='Simulação reiniciada, com o mesmo material. Os ensaios registados mantêm-se.'}todo()};$('rein').onclick=reinicia;
-$('exem').onclick=()=>{if(ocup)return;const s=S();{const e=P().ex;s.reg=(typeof e==='function'?e(s):e).map(r=>({...r}))}controlos();s.ex=1;txt=P().exn+' São substituídos no primeiro ensaio novo.';ui()};$('limpa').onclick=()=>{S().reg=[];S().ex=0;P().limpa&&P().limpa(S());txt='Ensaios apagados.';ui()};
+$('exem').onclick=()=>{if(ocup)return;const s=S();if(s.ex&&s.bk){s.reg=s.bk;s.bk=null;s.ex=0;txt='Ensaios anteriores repostos.';ui();return}s.bk=!s.ex&&s.reg.length?s.reg:null;{const e=P().ex;s.reg=(typeof e==='function'?e(s):e).map(r=>({...r}))}controlos();s.ex=1;txt=P().exn+' São substituídos no primeiro ensaio novo.';ui()};$('limpa').onclick=()=>{S().reg=[];S().ex=0;P().limpa&&P().limpa(S());txt='Ensaios apagados.';ui()};
 /* questões */
 let di=0;const desafio=()=>{const d=SIM.quiz[di],o=d.o.map((t,i)=>({t,i}));for(let i=o.length-1;i;i--){const j=Math.random()*(i+1)|0;[o[i],o[j]]=[o[j],o[i]]}$('dn').textContent=`Autoavaliação: questão ${di+1} de ${SIM.quiz.length}`;$('dq').innerHTML=d.q;$('dx').innerHTML='';$('seg').hidden=true;$('ops').innerHTML=o.map(x=>`<button data-i="${x.i}">${x.t}</button>`).join('')};
 $('ops').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;for(const x of $('ops').children){x.disabled=true;if(x.dataset.i==='0')x.className='ok'}const ok=b.dataset.i==='0';if(!ok)b.className='no';$('dx').innerHTML=(ok?'Certo. ':'Ainda não. ')+SIM.quiz[di].x;$('seg').hidden=false;$('seg').textContent=di===SIM.quiz.length-1?'Recomeçar':'Questão seguinte'};$('seg').onclick=()=>{di=(di+1)%SIM.quiz.length;desafio()};
