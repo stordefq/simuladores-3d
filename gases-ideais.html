@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="pt-PT"><head><meta charset="UTF-8"><meta name="robots" content="noindex">
-<title>Gases ideais e volume molar em 3D</title>
+<title>Gases ideais e volume molar (3D)</title>
 <meta name="description" content="Simulador 3D de gases: pressão, volume, temperatura e quantidade de matéria, equação dos gases ideais, volume molar e massa volúmica.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
@@ -17,7 +17,7 @@ header{color:#fff}main{background:#cfe4e7;display:grid;grid-template-columns:min
 #vistas{position:absolute;left:10px;top:10px;z-index:2;flex-direction:column}
 .lado{padding:16px;display:grid;gap:14px;align-content:start}
 .dig{background:#16232c;color:#8ff0c0;border-radius:10px;padding:12px 14px;display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}
-.dig b{display:block;font:700 20px/1.25 Menlo,Consolas,monospace}.dig span{display:block;color:#d5e3e8;font-size:14px;line-height:1.3}
+.dig b{display:block;overflow-wrap:anywhere;font:700 20px/1.25 Menlo,Consolas,monospace}.dig span{display:block;color:#d5e3e8;font-size:14px;line-height:1.3}
 .c{display:grid;grid-template-columns:1fr auto;column-gap:12px}.c output{font-weight:700;white-space:nowrap}.c input{grid-column:1/-1;width:100%;height:34px;margin:0}
 .op{display:grid;gap:6px}.op>span{font-size:15px;font-weight:600}.op .l{gap:6px}.op button{padding:8px 12px;font-size:14px}
 .ta{overflow-x:auto}table{width:100%}th,td{text-align:center;white-space:nowrap}
@@ -62,7 +62,7 @@ details{background:#fff;border:1px solid #c5d7dc;border-radius:12px;padding:0 16
 footer{margin-top:20px;background:#1f3b57;border-top:3px solid #5b7684}button.main{background:#1f3b57;border-color:#1f3b57}
 
 #est{min-height:0}.desl::before{content:'Deslizar para ver todas as colunas';display:block;position:sticky;left:0;font-size:13px;color:#3f5866;padding:0 0 6px}.lado .lado{border:0}#partes button.on{background:#0879a6;border-color:#0879a6}</style></head><body>
-<header><p>STORdeFQ · Química 10.º ano · Gases e dispersões</p><h1>Gases ideais e volume molar em 3D</h1></header>
+<header><p>STORdeFQ · Química 10.º ano · Gases e dispersões</p><h1>Gases ideais e volume molar (3D)</h1></header>
 <nav id="modos"><button data-m="lab" class="on">Laboratório</button><button data-m="exp">Explorar variáveis</button><button id="rein" style="margin-left:auto">Reiniciar</button></nav>
 <main><div><div id="cena"><p id="msg">A preparar a bancada...</p><div class="l" id="vistas"></div></div></div>
 <section class="lado" aria-label="Comandos">
@@ -231,6 +231,15 @@ function moleculas(T,M_){const CO={H:0xeef1f2,C:0x4a5158,N:0x3b62d0,O:0xd0382c,F
 
 
 
+
+
+
+
+
+
+
+
+
 const R_=8.314,GA={He:['Hélio',4.0,0xf2d27a],N2:['Dinitrogénio',28.02,0x6f8fe8],CO2:['Dióxido de carbono',44.01,0xe07a5a]},ng=(x,d=0)=>(x<0?'−':'')+Math.abs(x).toFixed(d).replace('.',','),pk=s=>s.n*R_*s.T/s.V,rdg=()=>1+(Math.random()-.5)*.012,leG=s=>{s.P=+(pk(s)*rdg()).toFixed(1)},vEq=s=>s.n*R_*(s.t+273.15)/s.P;
 const SIM={titulo:'Gases ideais e volume molar',
  sub:'Química 10.º ano · Gases e dispersões',
@@ -277,7 +286,7 @@ const med=l=>l.reduce((a,b)=>a+b,0)/l.length,reta=p=>{if(p.length<2)return null;
 const PA=SIM.partes,X={};for(const v of SIM.exp.v)X[v.k]=v.v;let M='lab',ip=0,ocup=false,txt='',C3=null,LA=[];
 const novaP=P=>{const s={reg:[]};for(const c of P.c)s[c.k]=c.v;P.ini&&P.ini(s);return s};const SS=PA.map(novaP);const P=()=>PA[ip],S=()=>SS[ip];
 /* U: o que as ações podem usar */
-const U={avisa(t){txt=t;est()},guarda(r){const s=S();if(s.ex){s.reg=[];s.ex=0}s.reg.push(r)},ui:()=>ui(),anima(d,f,fim){C3?(ocup=true,C3.anima(d,f,()=>{ocup=false;fim&&fim();ui()}),botoes()):(f(1),fim&&fim(),ui())},corre(f,fim){C3?(ocup=true,C3.corre(f,()=>{ocup=false;fim&&fim();ui()}),botoes()):(()=>{let i=0;while(f(.02)!==false&&++i<1e5);fim&&fim();ui()})()},conta:d=>d*(1+.004*gauss())};
+const U={avisa(t){txt=t;est()},guarda(r){const s=S();if(s.ex){s.reg=[];s.ex=0}s.reg.push(r)},ui:()=>ui(),anima(d,f,fim){C3?(ocup=true,controlos(),C3.anima(d,f,()=>{ocup=false;fim&&fim();ui()}),botoes()):(f(1),fim&&fim(),ui())},corre(f,fim){C3?(ocup=true,C3.corre(f,()=>{ocup=false;fim&&fim();ui()}),botoes()):(()=>{let i=0;while(f(.02)!==false&&++i<1e5);fim&&fim();ui()})()},conta:d=>d*(1+.004*gauss())};
 let fez='';const est=()=>{const t=M==='exp'?SIM.exp.txt:txt||(ocup&&fez?'A decorrer: '+fez.replace(/^\d+\. /,'').replace(/^[A-ZÀ-Ú](?=[a-zà-ú])/,x=>x.toLowerCase())+'.':P().dica);if($('est').textContent!==t)$('est').textContent=t;C3&&C3.painel()};
 const ctl=(c,s,pre)=>c.o?`<div class="op"><span>${c.n}</span><div class="l">${c.o.map(([v,t])=>`<button data-c="${c.k}" data-v="${v}" class="${s[c.k]==v?'on':''}" aria-pressed="${s[c.k]==v}">${t}</button>`).join('')}</div></div>`:`<div class="c"><label for="${pre+c.k}">${c.n}</label><output id="o${pre+c.k}">${fx(s[c.k],c.d)}${c.u==='°'?'':' '}${c.u||''}</output><input id="${pre+c.k}" data-k="${c.k}" type="range" min="${c.a}" max="${c.b}" step="${c.s}" value="${s[c.k]}" autocomplete="off"></div>`;
 function controlos(){const E=M==='exp';$('ctl').innerHTML=(E?SIM.exp.v:P().c).map(c=>ctl(c,E?X:S(),'i')).join('')}
@@ -297,7 +306,7 @@ function graf(el,o){const W=380,H=250,l=52,b=44,t=26,r=22,passo=m=>{const e=10**
  for(const c of o.f||[])cur(c.f,c.c||'#0879a6',c.a,c.z,c.k,c.e);for(const c of o.r||[])c&&cur(v=>c.m*v+c.b,c.c||'#b0561f',c.a,c.z);for(const[x,y,c]of o.p||[])h+=`<circle cx="${X(x)}" cy="${Y(y)}" r="5.5" fill="${c||'#0879a6'}" stroke="#fff" stroke-width="1.5"/>`;el.innerHTML=h+'</g>'}
 function dados(){const p=P(),s=S(),R=s.reg;$('th').innerHTML='<tr>'+p.tab.map(c=>`<th scope="col">${c[0]}</th>`).join('')+'</tr>';$('tb').innerHTML=R.length?R.map(r=>'<tr>'+p.tab.map(c=>`<td>${c[1](r)}</td>`).join('')+'</tr>').join(''):`<tr><td colspan="${p.tab.length}">Sem ensaios registados.</td></tr>`;$('limpa').disabled=!R.length;$('exem').textContent=s.ex&&s.bk?'Repor os ensaios anteriores':'Carregar dados de exemplo';{const t=$('tb').closest('.ta');t.classList.toggle('desl',t.scrollWidth>t.clientWidth+4)}
  const g=p.graf&&p.graf(R);$('g1').style.display=g?'':'none';g&&graf($('g1'),g);$('res').innerHTML=p.res(R).map(([a,b])=>`<p><span>${a}</span><b>${b}</b></p>`).join('');$('nota').innerHTML=p.nota||''}
-/* leituras, tabela e gráfico acompanham a animação */const vivo=()=>{if(M!=='lab')return;$('leit').innerHTML=P().leit(S()).map(([a,b])=>`<div><span>${a}</span><b>${b}</b></div>`).join('');dados()};
+/* leituras, tabela, comandos e gráfico acompanham a animação */let kop='';const vivo=()=>{if(M!=='lab')return;acerta();const ko=P().c.filter(c=>c.o).map(c=>S()[c.k]).join();if(ko!==kop){kop=ko;controlos();botoes()}$('leit').innerHTML=P().leit(S()).map(([a,b])=>`<div><span>${a}</span><b>${b}</b></div>`).join('');dados()};
 function upX(){const e=SIM.exp;$('leit').innerHTML=e.o(X).map(([a,b])=>`<div><span>${a}</span><b>${b}</b></div>`).join('');$('gt').innerHTML=e.gt;graf($('g2'),e.g(X));C3&&C3.exp()}
 function ui(){const L=M==='lab';for(const b of document.querySelectorAll('[data-m]'))b.classList.toggle('on',b.dataset.m===M);$('reg').hidden=!L;$('ge').hidden=L;$('partes').hidden=!L||PA.length<2;$('obj').innerHTML=L?P().obj:SIM.exp.obj;
  if(L){$('partes').innerHTML=PA.length>1?PA.map((p,i)=>`<button data-p="${i}" class="${i===ip?'on':''}">${p.n}</button>`).join(''):'';$('leit').innerHTML=P().leit(S()).map(([a,b])=>`<div><span>${a}</span><b>${b}</b></div>`).join('');dados()}else upX();botoes();est()}
@@ -313,7 +322,7 @@ $('ops').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return
 function cena3(){
  const T=THREE,box=$('cena'),R=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance'});R.setPixelRatio(Math.min(devicePixelRatio,2));R.xr.enabled=true;box.prepend(R.domElement);$('msg').remove();const el=R.domElement;el.setAttribute('role','img');el.setAttribute('aria-label',SIM.aria);
  const sc=new T.Scene(),W=new T.Group();sc.add(W);const cam=new T.PerspectiveCamera(34,1,.01,20),TP=SIM.tampo||.8,L=lab(T,R,sc,W,TP,SIM.larg||1.1,-.56,SIM.prat||0);if(SIM.neon)neon(T,W,SIM.neon[0],TP+SIM.neon[1],-.56,SIM.neon[2]);
- const G=(x=0,y=0,z=0,p=W)=>{const g=new T.Group();g.position.set(x,y,z);p.add(g);return g},chao=(s,x,z,w=.09)=>{const o=L.rot(s,w);o.position.set(x,TP+.0015,z);o.rotation.x=-Math.PI/2;W.add(o);return o};
+ const G=(x=0,y=0,z=0,p=W)=>{const g=new T.Group();g.position.set(x,y,z);p.add(g);return g},chao=(s,x,z,w=.09)=>{const o=L.rot(s,w*1.45);o.position.set(x,TP+.006,z+.006);o.rotation.x=-Math.PI/2+.5;W.add(o);return o};
  /* seta de vetor: comprimento variável */
  /* etiqueta sempre virada para quem vê */
  const vira=m=>{const a=new T.Quaternion(),b=new T.Quaternion();m.onBeforeRender=(r,q,c)=>{m.parent.getWorldQuaternion(a).invert();m.quaternion.copy(a).multiply(c.getWorldQuaternion(b));m.updateMatrixWorld(true);m.modelViewMatrix.multiplyMatrices(c.matrixWorldInverse,m.matrixWorld)};return m};
